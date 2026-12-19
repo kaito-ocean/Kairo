@@ -16,25 +16,53 @@ nonisolated enum KairoMigrationPlan: SchemaMigrationPlan {
 }
 
 enum PersistenceController {
-    /// `-KairoDemoData YES` launches with an in-memory store filled with demo
-    /// data (for development and screenshots only; never touches real data).
-    static var isDemoMode: Bool { UserDefaults.standard.bool(forKey: "KairoDemoData") }
+    /// `-KairoDemoData YES` launches straight into the demo account (handy for screenshots).
+    static var launchInDemoMode: Bool { UserDefaults.standard.bool(forKey: "KairoDemoData") }
 
-    static func makeContainer(inMemory: Bool = false) -> ModelContainer {
+    /// The user's real store on disk, or a throwaway in-memory store when `inMemory` is true.
+    static func makeContainer(inMemory: Bool = false, name: String = "Kairo") -> ModelContainer {
         let schema = Schema(versionedSchema: KairoSchemaV1.self)
-        let configuration = ModelConfiguration(
-            "Kairo",
-            schema: schema,
-            isStoredInMemoryOnly: inMemory || isDemoMode,
-            cloudKitDatabase: .none
-        )
+        let configuration = ModelConfiguration(name, schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
         do {
-            let container = try ModelContainer(for: schema, migrationPlan: KairoMigrationPlan.self, configurations: configuration)
-            if isDemoMode && !inMemory { DemoData.populate(container.mainContext) }
-            return container
+            return try ModelContainer(for: schema, migrationPlan: KairoMigrationPlan.self, configurations: configuration)
         } catch {
             // Never delete or replace an unreadable store automatically: that would discard history.
             fatalError("Kairo could not open its data store: \(error.localizedDescription)")
         }
+    }
+
+    /// A fresh in-memory store filled with sample data. Nothing in it is ever saved to disk.
+    static func makeDemoContainer() -> ModelContainer {
+        let container = makeContainer(inMemory: true, name: "KairoDemo")
+        DemoData.populate(container.mainContext)
+        return container
+    }
+}
+
+/// Owns the active data store and switches between the user's real data and
+/// the demo account. The real store stays open and untouched while in demo mode.
+@Observable
+final class DataStore {
+    private let realContainer: ModelContainer
+    private(set) var container: ModelContainer
+    private(set) var isDemo: Bool
+
+    init() {
+        realContainer = PersistenceController.makeContainer()
+        let demo = PersistenceController.launchInDemoMode
+        isDemo = demo
+        container = demo ? PersistenceController.makeDemoContainer() : realContainer
+    }
+
+    /// Switches to a freshly generated demo account (any earlier demo changes are discarded).
+    func enterDemo() {
+        container = PersistenceController.makeDemoContainer()
+        isDemo = true
+    }
+
+    /// Returns to the user's own data and throws the demo store away.
+    func exitDemo() {
+        container = realContainer
+        isDemo = false
     }
 }

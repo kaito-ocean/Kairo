@@ -12,7 +12,7 @@ Open `Kairo.xcodeproj` in Xcode (26 or later) and press **⌘R**. Requires macOS
 xcodebuild -project Kairo.xcodeproj -scheme Kairo -destination 'platform=macOS' test
 ```
 
-To try the app with sample data, run it with the launch argument `-KairoDemoData YES` (in the scheme it is present but turned off). That data stays in memory only. It never touches your real store and is not reachable from the app.
+To see what Kairo can do, open **Settings › Try Kairo › Switch to Demo** (also in the profile menu). The demo account loads five habits, almost a year of history and sample tasks into a separate in-memory store. Your own data stays untouched, demo changes are discarded on exit, and demo mode never schedules notifications. *Exit Demo* in the banner returns to your data. The launch argument `-KairoDemoData YES` starts directly in demo mode.
 
 ## Structure
 

@@ -10,6 +10,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: KSpacing.section) {
                 PageHeader(title: "Settings", subtitle: "Make Kairo yours.")
+                DemoSettings()
                 AppearanceSettings()
                 GeneralSettings()
                 NotificationSettings()
@@ -67,6 +68,41 @@ private struct SettingsRow<Control: View>: View {
             .padding(.horizontal, KSpacing.card)
             .padding(.vertical, 12)
             if showsDivider { Rectangle().fill(KColor.border).frame(height: 1).padding(.leading, KSpacing.card) }
+        }
+    }
+}
+
+// MARK: - Demo account
+
+private struct DemoSettings: View {
+    @Environment(AppState.self) private var appState
+    @Environment(DataStore.self) private var dataStore
+    @Environment(\.accentChoice) private var accent
+
+    var body: some View {
+        SettingsGroup(title: "Try Kairo", symbol: "sparkles") {
+            SettingsRow(
+                title: dataStore.isDemo ? "You're using the demo account" : "Demo account",
+                detail: dataStore.isDemo
+                    ? "Everything you see is sample data. Changes are discarded when you exit, and your own habits and tasks are waiting untouched."
+                    : "Explore Kairo with five habits, almost a year of history and sample tasks. Your own data stays safe and is not changed.",
+                showsDivider: false
+            ) {
+                if dataStore.isDemo {
+                    HStack(spacing: 8) {
+                        Button("Reset Demo") { dataStore.enterDemo() }
+                            .buttonStyle(SecondaryButtonStyle(compact: true))
+                            .help("Start over with fresh demo data")
+                        Button("Exit Demo") { DemoSwitch.exit(appState: appState, dataStore: dataStore) }
+                            .buttonStyle(PrimaryButtonStyle(compact: true))
+                    }
+                } else {
+                    Button { DemoSwitch.enter(appState: appState, dataStore: dataStore) } label: {
+                        Label("Switch to Demo", systemImage: "play.fill")
+                    }
+                    .buttonStyle(PrimaryButtonStyle(compact: true))
+                }
+            }
         }
     }
 }
@@ -227,6 +263,7 @@ private struct NotificationSettings: View {
 private struct DataSettings: View {
     @Environment(\.modelContext) private var context
     @Environment(AppState.self) private var appState
+    @Environment(DataStore.self) private var dataStore
 
     @State private var message: String?
     @State private var errorMessage: String?
@@ -237,6 +274,12 @@ private struct DataSettings: View {
 
     var body: some View {
         SettingsGroup(title: "Data", symbol: "externaldrive") {
+            if dataStore.isDemo {
+                SettingsRow(title: "Unavailable in the demo account", detail: "Exit the demo to export, import, back up or reset your own data.") {
+                    EmptyView()
+                }
+            }
+            Group {
             SettingsRow(title: "Export data", detail: "Habits, history and tasks as JSON, or spreadsheets as CSV.") {
                 HStack(spacing: 8) {
                     Button("JSON", action: exportJSON).buttonStyle(SecondaryButtonStyle(compact: true))
@@ -255,6 +298,9 @@ private struct DataSettings: View {
             SettingsRow(title: "Reset Kairo", detail: "Delete all habits, history and tasks from this Mac.", showsDivider: false) {
                 Button("Reset…") { confirmReset = true }.buttonStyle(SecondaryButtonStyle(compact: true, destructive: true))
             }
+            }
+            .disabled(dataStore.isDemo)
+            .opacity(dataStore.isDemo ? 0.5 : 1)
         }
         .overlay(alignment: .topTrailing) {
             if let message {

@@ -86,6 +86,7 @@ private struct SidebarItem: View {
 
 private struct ProfileButton: View {
     @Environment(AppState.self) private var appState
+    @Environment(DataStore.self) private var dataStore
     @AppStorage(SettingsKey.userName) private var userName = ""
     @Environment(\.accentChoice) private var accent
     @State private var hovering = false
@@ -94,6 +95,11 @@ private struct ProfileButton: View {
         Menu {
             Button("Profile…") { appState.showProfile = true }
             Button("Preferences…") { appState.navigate(to: .settings) }
+            if dataStore.isDemo {
+                Button("Exit Demo Account") { DemoSwitch.exit(appState: appState, dataStore: dataStore) }
+            } else {
+                Button("Try the Demo Account") { DemoSwitch.enter(appState: appState, dataStore: dataStore) }
+            }
             Divider()
             Button("About Kairo") {
                 NSApp.orderFrontStandardAboutPanel(nil)
@@ -108,7 +114,7 @@ private struct ProfileButton: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(KColor.textPrimary)
                         .lineLimit(1)
-                    Text("Local profile")
+                    Text(dataStore.isDemo ? "Demo account" : "Local profile")
                         .font(.system(size: 10.5))
                         .foregroundStyle(KColor.textSecondary)
                 }

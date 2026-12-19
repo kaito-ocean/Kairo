@@ -1,9 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Development-only sample data, loaded into an in-memory store when Kairo is
-/// launched with `-KairoDemoData YES`. It is never written to the user's real
-/// store and is not reachable from the app's UI.
+/// Sample data for the demo account (Settings › Try Kairo). It is only ever
+/// loaded into a separate in-memory store, never into the user's real data.
 enum DemoData {
     private struct Generator {
         var state: UInt64
