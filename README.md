@@ -1,18 +1,106 @@
-# Kairo
+<p align="center">
+  <img src="Kairo/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="128" alt="Kairo app icon">
+</p>
 
-**Build better habits. One commit at a time.** A native macOS habit tracker and to-do app (SwiftUI, SwiftData, Swift Charts), with a GitHub-style contribution graph built from your own habit data.
+<h1 align="center">Kairo</h1>
 
-![Dashboard](docs/dash-light.png)
+<p align="center">
+  <b>Build better habits. One commit at a time.</b><br>
+  A habit tracker and to-do list for Mac, with a GitHub-style activity graph made from your own habits.
+</p>
 
-## Run
+<p align="center">
+  <a href="https://github.com/kaito-ocean/Kairo/releases/latest/download/Kairo.dmg"><b>⬇️ Download Kairo for Mac</b></a>
+  &nbsp;·&nbsp; macOS 15 or later &nbsp;·&nbsp; Apple silicon and Intel &nbsp;·&nbsp; Free
+</p>
 
-Open `Kairo.xcodeproj` in Xcode (26 or later) and press **⌘R**. Requires macOS 15.
+![Kairo dashboard](docs/dash-light.png)
+
+## Install in 3 steps
+
+1. **Download** [Kairo.dmg](https://github.com/kaito-ocean/Kairo/releases/latest/download/Kairo.dmg) and double-click it.
+2. **Drag** the Kairo icon onto the **Applications** folder in the window that opens.
+3. **Open** Kairo from your Applications folder or Launchpad.
+
+### "Kairo Not Opened" the first time?
+
+Kairo isn't distributed through the Mac App Store yet, so macOS asks you to confirm the first time you open it. You only need to do this once:
+
+1. Try to open Kairo, then click **Done** on the message.
+2. Open **System Settings › Privacy & Security**.
+3. Scroll down to the message about Kairo and click **Open Anyway**, then confirm.
+
+<details>
+<summary>Prefer Terminal? One command does the same thing.</summary>
+
+After copying Kairo to Applications, run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Kairo.app
+```
+
+</details>
+
+<details>
+<summary>Can't use the .dmg? Download the .zip instead.</summary>
+
+Download [Kairo.zip](https://github.com/kaito-ocean/Kairo/releases/latest/download/Kairo.zip), double-click it to unzip, and drag **Kairo.app** into your Applications folder. The first-launch step above still applies.
+
+</details>
+
+## First steps
+
+- **Not sure where to start?** Open **Settings › Try Kairo › Switch to Demo**. It loads a demo account with five habits, almost a year of history and some tasks, so you can try every feature. Your own data is not touched, and **Exit Demo** brings you back.
+- **Create a habit** with **⇧⌘N**, and **add a task** with **⌘N**.
+- **Check things off** on the Home page. Each completed habit lights up a square in your activity graph.
+
+| Shortcut | Action |
+| --- | --- |
+| ⌘N / ⇧⌘N | New task / new habit |
+| ⌘1 – ⌘4 | Home, Habits, Tasks, Analytics |
+| ⌘, | Settings |
+| ⌘F | Search habits and tasks |
+
+## What's inside
+
+- **Activity graph.** Every completed habit lights up that day, from last 30 days up to a full year. Hover over a day for details or click it to see what you did.
+- **Habits.** Track every day, specific weekdays or every few days. Habits can be simple check-offs or amounts (for example 2 liters of water or 20 pages), with streaks, reminders and a full history.
+- **Tasks.** Today / Upcoming / Completed lists, priorities, due dates, repeating tasks and a focus timer.
+- **Analytics.** Completion rate trends, a breakdown by habit, your best days and streaks, and plain-language insights.
+- **Your data stays on your Mac.** No account is needed. You can export, back up and restore from Settings.
+
+<p>
+  <img src="docs/habits.png" width="49%" alt="Habits page">
+  <img src="docs/analytics.png" width="49%" alt="Analytics page">
+</p>
+
+### Uninstall
+
+Drag Kairo from Applications to the Trash. To also remove its data, delete the folder `~/Library/Containers/app.kairo.Kairo` (first back up from **Settings › Data** if you want to keep your history).
+
+---
+
+## For developers
+
+Open `Kairo.xcodeproj` in Xcode 26 or later and press **⌘R**. Run the tests with:
 
 ```bash
 xcodebuild -project Kairo.xcodeproj -scheme Kairo -destination 'platform=macOS' test
 ```
 
-To see what Kairo can do, open **Settings › Try Kairo › Switch to Demo** (also in the profile menu). The demo account loads five habits, almost a year of history and sample tasks into a separate in-memory store. Your own data stays untouched, demo changes are discarded on exit, and demo mode never schedules notifications. *Exit Demo* in the banner returns to your data. The launch argument `-KairoDemoData YES` starts directly in demo mode.
+Build the downloadable `Kairo.dmg` and `Kairo.zip` into `dist/` with:
+
+```bash
+./scripts/package.sh
+```
+
+To publish a new version, upload both files to a GitHub release (keeping the names `Kairo.dmg` and `Kairo.zip`, so the download links above always point to the newest version):
+
+```bash
+gh release create v1.1.0 dist/Kairo.dmg dist/Kairo.zip --title "Kairo 1.1.0"
+```
+
+The launch argument `-KairoDemoData YES` starts directly in the demo account.
 
 ## Structure
 
